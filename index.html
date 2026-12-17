@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080d">
+<title>Mars Jarvis</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#07080d;--rust:#ff5a2c;--amber:#ffb347;--cy:#4fd1ff;--tx:#e8ecf4;--mut:#8b93a7;--g:rgba(255,255,255,.055);--gb:rgba(255,255,255,.13)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at 85% -10%,#3d1308 0,transparent 45%),radial-gradient(circle at 0 100%,#0a2332 0,transparent 42%),var(--bg);color:var(--tx);font:16px/1.45 "Segoe UI",Roboto,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(79,209,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(79,209,255,.045) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%)}
+.app{display:grid;grid-template-columns:210px 1fr;min-height:100vh;position:relative}
+nav{position:sticky;top:0;height:100vh;padding:22px 14px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--gb);background:rgba(255,255,255,.025);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+nav .logo{font-weight:800;letter-spacing:.18em;font-size:15px;margin:0 8px 18px}nav .logo b{color:var(--rust)}
+nav button{display:flex;gap:12px;align-items:center;background:none;border:1px solid transparent;color:var(--mut);padding:12px;border-radius:12px;font:inherit;cursor:pointer;text-align:left}
+nav button span{font-size:18px;width:22px;text-align:center}
+nav button.act{color:var(--tx);background:var(--g);border-color:var(--gb);box-shadow:inset 3px 0 0 var(--rust)}
+main{padding:22px;max-width:980px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:10px}
+.pill{font-size:13px;padding:6px 12px;border-radius:99px;border:1px solid var(--gb);background:var(--g);color:var(--mut);cursor:pointer}
+.pill.ok{color:#7dffb2;border-color:rgba(125,255,178,.4)}
+h1{font-size:26px;font-weight:700;margin-bottom:14px}h3{font-size:16px;margin-bottom:10px}
+.glass{background:var(--g);border:1px solid var(--gb);border-radius:18px;padding:16px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 32px rgba(0,0,0,.35)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.grid3 big{display:block;font-size:30px;font-weight:700;color:var(--amber)}.grid3 small{color:var(--mut)}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.orb{position:relative;width:120px;height:120px;flex:none;display:grid;place-items:center}
+.orb i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--rust);animation:sp 6s linear infinite}
+.orb i:nth-child(2){inset:12px;border-top-color:var(--cy);animation-duration:4s;animation-direction:reverse}
+.orb i:nth-child(3){inset:24px;border:1px dashed var(--gb);animation-duration:14s}
+.orb span{width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,var(--amber),var(--rust));display:grid;place-items:center;font-weight:800;color:#1a0a04;box-shadow:0 0 24px rgba(255,90,44,.55)}
+.orb.on span{background:radial-gradient(circle,#d4f4ff,var(--cy));box-shadow:0 0 30px var(--cy);animation:pl 1.3s ease-in-out infinite}
+.orb.sp span{animation:pl .5s ease-in-out infinite}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes pl{50%{transform:scale(1.18)}}
+.btn,select,input,textarea{font:inherit;color:var(--tx);background:rgba(255,255,255,.07);border:1px solid var(--gb);border-radius:12px;padding:11px 14px}
+.btn{cursor:pointer}.btn.pri{background:linear-gradient(135deg,var(--rust),#c93a14);border-color:transparent;font-weight:600}
+.btn.act{border-color:var(--cy);color:var(--cy)}
+input,textarea,select{width:100%}textarea{min-height:80px;resize:vertical}select option{background:#12151d}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row>input{flex:1;min-width:140px}.row>select{width:auto}
+.vb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--gb)}
+.item:last-child{border:0}.item .t{flex:1;word-break:break-word}.item small{color:var(--mut);display:block}
+.item button{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:2px 6px}
+.done .t{text-decoration:line-through;opacity:.5}
+.badge{font-size:12px!important;border:1px solid var(--gb)!important;border-radius:99px;padding:3px 10px!important}
+.p-hoog{color:var(--rust)!important;border-color:var(--rust)!important}.p-laag{color:var(--cy)!important}
+.hist p{padding:6px 0;border-bottom:1px solid var(--gb);font-size:15px}.hist b{color:var(--amber)}.hist em{color:var(--cy);font-style:normal}
+.mut{color:var(--mut);font-size:14px}ol{padding-left:20px;color:var(--mut);font-size:14px}ol li{margin:4px 0}
+section{display:none}section.show{display:block}
+#lock{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(7,8,13,.94);backdrop-filter:blur(20px);padding:20px}
+#toast{z-index:30;position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#1b1f2b;border:1px solid var(--gb);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){
+.app{display:block}
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--gb);background:rgba(10,12,18,.88);z-index:5}
+nav .logo{display:none}nav button{flex-direction:column;gap:2px;padding:6px 4px;font-size:11px;flex:1;align-items:center;text-align:center}nav button.act{box-shadow:inset 0 3px 0 var(--rust)}
+main{padding:calc(14px + env(safe-area-inset-top)) 14px 100px}
+.grid3{grid-template-columns:repeat(3,1fr)}.grid3 big{font-size:24px}h1{font-size:22px}.orb{margin:0 auto}.hero{justify-content:center;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div class="app">
+<nav id="nav"></nav>
+<main>
+<div class="top"><div class="mut">Mars Jarvis · fase 1</div><div id="stat" class="pill">Lokaal opgeslagen</div></div>
+
+<section id="s-home">
+<h1 id="hi"></h1>
+<div class="glass hero">
+<div class="orb"><i></i><i></i><i></i><span>J</span></div>
+<div><div class="otxt" style="margin-bottom:10px"></div>
+<div class="row"><button class="btn pri bl"></button><button class="btn" id="bconn">Verbind met Google Drive</button></div></div>
+</div>
+<div class="grid3">
+<div class="glass"><small>Notities</small><big id="cN">0</big></div>
+<div class="glass"><small>Open taken</small><big id="cT">0</big></div>
+<div class="glass"><small>Commando's</small><big id="cC">0</big></div>
+</div>
+<div class="glass hist"><h3>Laatste commando's</h3><div id="hh"></div></div>
+</section>
+
+<section id="s-geheugen">
+<h1>Geheugen</h1>
+<div class="glass">
+<h3 id="nt">Nieuwe notitie</h3>
+<input id="ntitle" placeholder="Titel" style="margin-bottom:8px">
+<textarea id="ntext" placeholder="Schrijf je notitie…"></textarea>
+<div class="row"><button class="btn pri" id="nsave">Opslaan</button><button class="btn" id="ncancel" style="display:none">Annuleren</button></div>
+</div>
+<div class="glass" style="margin-top:12px">
+<input id="nq" type="search" placeholder="Zoek in notities…">
+<div id="nl"></div>
+</div>
+<div class="glass" style="margin-top:12px">
+<h3>Geheugenbestand</h3>
+<p class="mut" id="meminfo"></p>
+<div class="row"><button class="btn" id="bload">Laad uit Drive</button><button class="btn" id="bsave">Sla nu op</button></div>
+</div>
+</section>
+
+<section id="s-taken">
+<h1>Taken</h1>
+<div class="glass">
+<div class="row"><input id="tin" placeholder="Nieuwe taak…"><select id="tpr"><option value="hoog">Hoog</option><option value="normaal" selected>Normaal</option><option value="laag">Laag</option></select><button class="btn pri" id="tadd">Toevoegen</button></div>
+<div id="tl"></div>
+</div>
+</section>
+
+<section id="s-voice">
+<h1>Voice console</h1>
+<div class="glass hero">
+<div class="orb"><i></i><i></i><i></i><span>J</span></div>
+<div><div class="otxt"></div><div class="mut" id="last" style="margin-top:6px">Zeg “Jarvis” gevolgd door een commando.</div></div>
+</div>
+<div class="vb">
+<button class="btn pri bl"></button>
+<button class="btn" id="bp">Spreek nu</button>
+<button class="btn" id="bm">Dempen</button>
+</div>
+<div class="glass"><form id="cf" class="row" style="margin:0"><input id="ci" placeholder="Of typ een commando…" autocomplete="off"><button class="btn">Verstuur</button></form></div>
+<div class="glass hist" style="margin-top:12px"><h3>Commandogeschiedenis</h3><div id="vh"></div></div>
+<div class="glass" style="margin-top:12px"><h3>Voorbeelden</h3>
+<ol><li>“Jarvis noteer blockchain idee”</li><li>“Jarvis toon notities” · “Jarvis zoek blockchain”</li><li>“Jarvis voeg taak toe boodschappen doen”</li><li>“Jarvis voltooi boodschappen”</li><li>“Jarvis prioriteit van boodschappen op hoog”</li><li>“Jarvis verwijder taak boodschappen”</li></ol></div>
+</section>
+
+<section id="s-instellingen">
+<h1>Instellingen</h1>
+<div class="glass">
+<h3>Jouw profiel</h3>
+<div class="row"><input id="naam" placeholder="Hoe moet Jarvis je noemen?"><button class="btn pri" id="naams">Opslaan</button></div>
+<div class="row"><input id="pin" type="password" inputmode="numeric" placeholder="Nieuwe pincode (cijfers)"><button class="btn pri" id="pins">Pincode zetten</button><button class="btn" id="pinx">Uit</button></div>
+<p class="mut">Je gegevens staan standaard alleen op dit toestel. De pincode is een simpele vergrendeling, geen versleuteling.</p>
+</div>
+<div class="glass" style="margin-top:12px">
+<h3>Google Drive back-up (optioneel)</h3>
+<input id="cid" placeholder="Google OAuth Client ID" style="margin-bottom:8px">
+<div class="row"><button class="btn pri" id="cids">Client ID opslaan</button><button class="btn" id="bconn2">Inloggen</button><button class="btn" id="bout">Uitloggen</button></div>
+<ol style="margin-top:10px"><li>Maak een project op console.cloud.google.com en zet de Google Drive API aan.</li><li>Maak een OAuth Client ID (type: Webapplicatie).</li><li>Zet de https-link van deze pagina bij “Geautoriseerde JavaScript-bronnen”.</li><li>Plak de Client ID hierboven en log in.</li></ol>
+</div>
+<div class="glass" style="margin-top:12px">
+<h3>Stem</h3>
+<label class="row" style="align-items:center"><input type="checkbox" id="spk" style="width:auto"> Gesproken antwoorden</label>
+<p class="mut">Activatiewoord: “Jarvis” · Taal: Nederlands</p>
+</div>
+<div class="glass" style="margin-top:12px">
+<h3>Gegevens</h3>
+<button class="btn" id="wipe" style="border-color:var(--rust);color:var(--rust)">Wis al het geheugen</button>
+</div>
+</section>
+</main></div>
+<div id="lock"><form id="lockf" class="glass" style="text-align:center;max-width:320px;width:100%"><div class="orb" style="margin:0 auto 14px"><i></i><i></i><i></i><span>J</span></div><h3>Mars Jarvis is vergrendeld</h3><input id="lpin" type="password" inputmode="numeric" placeholder="Pincode" style="margin:10px 0;text-align:center"><button class="btn pri" style="width:100%">Ontgrendel</button></form></div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const FN='jarvis-data.json',PO={hoog:0,normaal:1,laag:2};
+let D={notes:[],tasks:[],research:[],settings:{wake:'jarvis',spreek:true},conversations:[]};
+try{const l=JSON.parse(localStorage.getItem('mj_data'));if(l)D={...D,...l,settings:{...D.settings,...(l.settings||{})}}}catch(e){}
+let tok=null,fid=null,tc=null,timer=null,editId=null;
+const S={listen:false,muted:false,speaking:false,ptt:false,running:false,wake:0};
+
+/* ---------- UI helpers ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
+function stat(t,ok){const e=$('#stat');e.textContent=t;e.className='pill'+(ok?' ok':'')}
+const NAV=[['home','Home','◈'],['geheugen','Geheugen','▦'],['taken','Taken','✓'],['voice','Voice','◉'],['instellingen','Instellingen','⚙']];
+$('#nav').innerHTML='<div class="logo">MARS <b>JARVIS</b></div>'+NAV.map(n=>`<button data-go="${n[0]}"><span>${n[2]}</span>${n[1]}</button>`).join('');
+function go(id){$$('section').forEach(s=>s.classList.toggle('show',s.id==='s-'+id));$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.go===id));scrollTo(0,0)}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
+
+/* ---------- Geheugen (Google Drive) ---------- */
+async function api(u,o={}){const r=await fetch(u,{...o,headers:{Authorization:'Bearer '+tok,...(o.headers||{})}});
+ if(r.status===401){tok=null;stat('Drive-sessie verlopen');throw new Error('401')}
+ if(!r.ok)throw new Error(r.status);return r}
+async function loadMemory(){
+ if(!tok){toast('Log eerst in met Google');return}
+ stat('Geheugen laden…');
+ try{const q=encodeURIComponent(`name='${FN}' and trashed=false`);
+  const r=await(await api(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`)).json();
+  if(r.files.length){fid=r.files[0].id;
+   const d=await(await api(`https://www.googleapis.com/drive/v3/files/${fid}?alt=media`)).json();
+   ['notes','tasks','research','conversations'].forEach(k=>(d[k]||[]).forEach(x=>{if(!D[k].some(y=>y.id===x.id))D[k].push(x)}));
+   D.settings={...(d.settings||{}),...D.settings};await saveMemory();render();toast('Drive samengevoegd met je geheugen')}
+  else{await saveMemory();toast('Nieuw bestand jarvis-data.json gemaakt in Drive')}
+ }catch(e){stat('Laden mislukt');toast('Laden uit Drive mislukt')}}
+async function saveMemory(){
+ if(!tok)return;
+ try{const body=JSON.stringify(D);
+  if(fid){await api(`https://www.googleapis.com/upload/drive/v3/files/${fid}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body})}
+  else{const b='mjb',meta=JSON.stringify({name:FN,mimeType:'application/json'});
+   const r=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`});
+   fid=(await r.json()).id}
+  stat('Opgeslagen in Drive ✓',1)}catch(e){stat('Opslaan mislukt')}}
+function persist(){try{localStorage.setItem('mj_data',JSON.stringify(D))}catch(e){}if(!tok){stat('Lokaal opgeslagen ✓',1);return}clearTimeout(timer);timer=setTimeout(saveMemory,800)}
+function addMemory(col,item){item.id=uid();item.gemaakt=Date.now();D[col].push(item);persist();render();return item}
+function editMemory(col,id,patch){const i=D[col].find(x=>x.id===id);if(i){Object.assign(i,patch,{bijgewerkt:Date.now()});persist();render()}return i}
+function deleteMemory(col,id){D[col]=D[col].filter(x=>x.id!==id);persist();render()}
+
+/* ---------- Google inloggen ---------- */
+function signIn(){
+ const id=localStorage.getItem('mj_cid');
+ if(!id){toast('Vul eerst je Client ID in');go('instellingen');return}
+ if(!window.google||!google.accounts){toast('Google laadt nog, probeer zo opnieuw');return}
+ tc=google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',
+  callback:async r=>{if(r.error){toast('Inloggen mislukt');return}tok=r.access_token;await loadMemory()}});
+ tc.requestAccessToken({prompt:''})}
+function signOut(){if(tok&&window.google)google.accounts.oauth2.revoke(tok);tok=null;fid=null;stat('Lokaal opgeslagen ✓',1);toast('Drive losgekoppeld')}
+
+/* ---------- Notities ---------- */
+const found=q=>D.notes.filter(n=>(n.titel+' '+n.tekst).toLowerCase().includes(q.toLowerCase()));
+function addNote(tekst,titel){return addMemory('notes',{titel:titel||tekst.slice(0,30),tekst})}
+function renderNotes(){
+ const q=$('#nq').value.trim(),l=(q?found(q):D.notes).slice().reverse();
+ $('#nl').innerHTML=l.length?l.map(n=>`<div class="item"><div class="t"><b>${esc(n.titel)}</b>${n.tekst!==n.titel?'<br>'+esc(n.tekst):''}<small>${new Date(n.gemaakt).toLocaleString('nl-NL')}</small></div><button data-a="ne" data-id="${n.id}" title="Bewerk">✎</button><button data-a="nd" data-id="${n.id}" title="Verwijder">✕</button></div>`).join(''):`<p class="mut" style="padding-top:10px">${q?'Geen notities gevonden.':'Nog geen notities. Schrijf er een of zeg “Jarvis noteer …”.'}</p>`}
+$('#nl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=D.notes.find(x=>x.id===b.dataset.id);
+ if(b.dataset.a==='nd')deleteMemory('notes',b.dataset.id);
+ else if(n){editId=n.id;$('#ntitle').value=n.titel;$('#ntext').value=n.tekst;$('#nt').textContent='Notitie bewerken';$('#ncancel').style.display='';scrollTo(0,0)}};
+function resetNote(){editId=null;$('#ntitle').value=$('#ntext').value='';$('#nt').textContent='Nieuwe notitie';$('#ncancel').style.display='none'}
+$('#nsave').onclick=()=>{const t=$('#ntext').value.trim(),ti=$('#ntitle').value.trim();if(!t&&!ti){toast('Schrijf eerst iets');return}
+ if(editId)editMemory('notes',editId,{titel:ti||t.slice(0,30),tekst:t||ti});else addNote(t||ti,ti);resetNote();toast('Notitie opgeslagen')};
+$('#ncancel').onclick=resetNote;$('#nq').oninput=renderNotes;
+
+/* ---------- Taken ---------- */
+function addTask(titel,prio){return addMemory('tasks',{titel,prio:prio||'normaal',klaar:false})}
+function findTask(q){q=q.toLowerCase().replace(/^(de|het|mijn)\s+/,'').trim();return D.tasks.find(t=>t.titel.toLowerCase().includes(q))}
+function renderTasks(){
+ const l=D.tasks.slice().sort((a,b)=>a.klaar-b.klaar||PO[a.prio]-PO[b.prio]);
+ $('#tl').innerHTML=l.length?l.map(t=>`<div class="item ${t.klaar?'done':''}"><button data-a="tg" data-id="${t.id}">${t.klaar?'☑':'☐'}</button><div class="t">${esc(t.titel)}</div><button class="badge p-${t.prio}" data-a="pr" data-id="${t.id}">${t.prio}</button><button data-a="td" data-id="${t.id}">✕</button></div>`).join(''):'<p class="mut" style="padding-top:10px">Geen taken. Voeg er een toe of zeg “Jarvis voeg taak toe …”.</p>'}
+$('#tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=D.tasks.find(x=>x.id===b.dataset.id),a=b.dataset.a;
+ if(a==='td')deleteMemory('tasks',b.dataset.id);
+ else if(a==='tg'&&t)editMemory('tasks',t.id,{klaar:!t.klaar});
+ else if(a==='pr'&&t)editMemory('tasks',t.id,{prio:['laag','normaal','hoog'][(['laag','normaal','hoog'].indexOf(t.prio)+1)%3]})};
+$('#tadd').onclick=()=>{const v=$('#tin').value.trim();if(!v)return;addTask(v,$('#tpr').value);$('#tin').value=''};
+$('#tin').onkeydown=e=>{if(e.key==='Enter')$('#tadd').click()};
+
+/* ---------- Render ---------- */
+function renderHist(){const l=D.conversations.slice().reverse();
+ const h=n=>l.slice(0,n).map(c=>`<p><b>Jij:</b> ${esc(c.jij)}<br><em>Jarvis:</em> ${esc(c.jarvis)}</p>`).join('')||'<p class="mut">Nog geen commando\'s.</p>';
+ $('#hh').innerHTML=h(4);$('#vh').innerHTML=h(30)}
+function render(){
+ const h=new Date().getHours();$('#hi').textContent=(h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond')+', '+(D.settings.naam||'commandant');
+ $('#cN').textContent=D.notes.length;$('#cT').textContent=D.tasks.filter(t=>!t.klaar).length;$('#cC').textContent=D.conversations.length;
+ $('#meminfo').textContent=`${FN}: ${D.notes.length} notities, ${D.tasks.length} taken, ${D.research.length} onderzoek, ${D.conversations.length} gesprekken.`;
+ $('#spk').checked=!!D.settings.spreek;renderNotes();renderTasks();renderHist()}
+
+/* ---------- Stem ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec;
+const WK=/\b(jarvis|jarvies|jervis|harvis|jarvus|gharvis)\b/i;
+function say(t){$('#last').textContent=t;
+ if(!D.settings.spreek||S.muted||!window.speechSynthesis)return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';
+ const v=speechSynthesis.getVoices().find(v=>/^nl/i.test(v.lang));if(v)u.voice=v;
+ u.onstart=()=>{S.speaking=true;ui()};u.onend=u.onerror=()=>setTimeout(()=>{S.speaking=false;ui()},500);
+ speechSynthesis.speak(u)}
+function ui(){const on=S.listen&&!S.muted;
+ const t=S.muted?'Gedempt':S.speaking?'Jarvis spreekt…':(Date.now()<S.wake||S.ptt)?'Ik luister naar je commando…':on?'Wacht op “Jarvis”…':'Microfoon staat uit';
+ $$('.orb').forEach(o=>o.className='orb'+(S.speaking?' sp':(on||S.ptt)?' on':''));
+ $$('.otxt').forEach(e=>e.textContent=t);
+ $$('.bl').forEach(b=>b.textContent=S.listen?'Stop luisteren':'Start luisteren');
+ $('#bm').textContent=S.muted?'Dempen uit':'Dempen';$('#bm').classList.toggle('act',S.muted)}
+function startRec(){
+ if(!SR||S.running)return;
+ rec=new SR();rec.lang='nl-NL';rec.continuous=true;rec.interimResults=false;
+ rec.onstart=()=>{S.running=true;ui()};
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)heard(e.results[i][0].transcript.trim())};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){S.listen=false;S.ptt=false;toast('Geef toegang tot de microfoon in je browser')}};
+ rec.onend=()=>{S.running=false;if(S.listen&&!S.muted)setTimeout(startRec,350);ui()};
+ try{rec.start()}catch(e){}}
+function stopRec(){try{rec&&rec.abort()}catch(e){}S.running=false}
+function toggleListen(){
+ if(!SR){toast('Spraakherkenning werkt niet in deze browser. Gebruik Chrome.');return}
+ S.listen=!S.listen;if(S.listen){S.muted=false;startRec()}else stopRec();ui()}
+function mute(){S.muted=!S.muted;if(S.muted){speechSynthesis.cancel();stopRec()}else if(S.listen)startRec();ui()}
+function talk(){
+ if(!SR){toast('Spraakherkenning werkt niet in deze browser. Gebruik Chrome.');return}
+ S.ptt=true;S.muted=false;speechSynthesis.cancel();if(!S.running)startRec();ui();
+ setTimeout(()=>{if(S.ptt){S.ptt=false;if(!S.listen)stopRec();ui()}},10000)}
+function heard(t){
+ if(S.speaking||!t)return;const m=t.match(WK);let c;
+ if(m)c=t.slice(m.index+m[0].length).replace(/^[\s,.:!?-]+/,'');
+ else if(S.ptt||Date.now()<S.wake)c=t;else return;
+ if(!c){S.wake=Date.now()+8000;setTimeout(ui,8100);say('Ja, ik luister.');ui();return}
+ const was=S.ptt;S.ptt=false;S.wake=0;command(c);if(was&&!S.listen)stopRec()}
+
+/* ---------- Commando's ---------- */
+function command(raw){
+ let r;try{r=run(raw.replace(/[.!?]+$/,'').trim())}catch(e){r='Er ging iets mis met dat commando.'}
+ D.conversations.push({id:uid(),tijd:Date.now(),jij:raw,jarvis:r});if(D.conversations.length>100)D.conversations.shift();
+ persist();say(r);render();ui()}
+function run(c){let m;
+ if(m=c.match(/^(?:noteer|bewaar(?: een)? notitie|sla (?:een )?notitie op|notitie(?: opslaan| maken| toevoegen)?)[:,]?\s+(.+)/i)){addNote(m[1]);return'Ik heb je notitie opgeslagen.'}
+ if(m=c.match(/^zoek(?: in (?:mijn )?notities)?(?: naar)?\s+(.+)/i)){$('#nq').value=m[1];go('geheugen');const n=found(m[1]);
+  return n.length?`Ik vond ${n.length} ${n.length>1?'notities':'notitie'}. De eerste is: ${n[n.length-1].tekst}`:'Ik vond geen notities daarover.'}
+ if(/^(?:toon|laat|geef|lees).*notitie/i.test(c)){$('#nq').value='';go('geheugen');const n=D.notes;
+  return n.length?`Je hebt ${n.length} ${n.length>1?'notities':'notitie'}. De laatste is: ${n[n.length-1].tekst}`:'Je hebt nog geen notities.'}
+ if(m=c.match(/^verwijder(?: de)?(?: laatste)? notitie(?: (.+))?/i)){
+  const n=m[1]?found(m[1])[0]:D.notes[D.notes.length-1];if(!n)return'Ik kon die notitie niet vinden.';deleteMemory('notes',n.id);return'De notitie is verwijderd.'}
+ if(m=c.match(/prioriteit (?:van )?(?:taak )?(.+?) (?:op|naar) (hoog|normaal|midden|laag)/i)){
+  const t=findTask(m[1]);if(!t)return'Ik kon die taak niet vinden.';editMemory('tasks',t.id,{prio:m[2]==='midden'?'normaal':m[2].toLowerCase()});return`De prioriteit van ${t.titel} is nu ${m[2]}.`}
+ if(m=c.match(/^verwijder(?: de)? taak\s+(.+)/i)){const t=findTask(m[1]);if(!t)return'Ik kon die taak niet vinden.';deleteMemory('tasks',t.id);return'De taak is verwijderd.'}
+ if(m=c.match(/^(?:voltooi|rond af|vink af|markeer)(?: de)?(?: taak)?\s+(.+)/i)||c.match(/^(?:taak )?(.+?) (?:is )?(?:voltooid|klaar|afgerond)$/i)){
+  const t=findTask(m[1]);if(!t)return'Ik kon die taak niet vinden.';editMemory('tasks',t.id,{klaar:true});return`Taak voltooid: ${t.titel}.`}
+ if(m=c.match(/^(?:voeg (?:een )?taak toe|taak toevoegen|nieuwe taak)[:,]?\s+(.+)/i)){
+  let t=m[1],p='normaal';
+  if(/\b(hoge prioriteit|urgent|hoog)\b/i.test(t)){p='hoog';t=t.replace(/\b(met )?(hoge prioriteit|urgent|hoog)\b/ig,'')}
+  else if(/\b(lage prioriteit|laag)\b/i.test(t)){p='laag';t=t.replace(/\b(met )?(lage prioriteit|laag)\b/ig,'')}
+  t=t.trim();addTask(t,p);return`Taak toegevoegd: ${t}, prioriteit ${p}.`}
+ if(/^(?:toon|laat|geef|lees).*(?:taken|takenlijst)/i.test(c)){go('taken');const o=D.tasks.filter(t=>!t.klaar);
+  return o.length?`Je hebt ${o.length} open ${o.length>1?'taken':'taak'}. De belangrijkste is: ${o.sort((a,b)=>PO[a.prio]-PO[b.prio])[0].titel}`:'Je hebt geen open taken.'}
+ if(/^(hallo|hoi|hey|goedemorgen|goedemiddag|goedenavond)/i.test(c))return'Hallo! Waarmee kan ik je helpen?';
+ if(/hoe laat/i.test(c))return'Het is '+new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+ return'Dat commando ken ik nog niet. Probeer: noteer, toon notities, voeg taak toe.'}
+$('#cf').onsubmit=e=>{e.preventDefault();const v=$('#ci').value.trim();if(v){command(v.replace(WK,'').replace(/^[\s,]+/,'')||v);$('#ci').value=''}};
+
+/* ---------- Knoppen ---------- */
+$$('.bl').forEach(b=>b.onclick=toggleListen);
+$('#bp').onclick=talk;$('#bm').onclick=mute;
+$('#bconn').onclick=$('#bconn2').onclick=signIn;$('#bout').onclick=signOut;
+$('#stat').onclick=()=>go('instellingen');
+$('#bload').onclick=loadMemory;$('#bsave').onclick=async()=>{persist();if(tok)await saveMemory();toast(tok?'Opgeslagen op toestel en in Drive':'Opgeslagen op dit toestel')};
+$('#cids').onclick=()=>{localStorage.setItem('mj_cid',$('#cid').value.trim());toast('Client ID opgeslagen')};
+$('#spk').onchange=e=>{D.settings.spreek=e.target.checked;persist()};
+$('#wipe').onclick=()=>{if(confirm('Weet je zeker dat je al het geheugen wilt wissen?')){D.notes=[];D.tasks=[];D.research=[];D.conversations=[];persist();render();toast('Geheugen gewist')}};
+$('#cid').value=localStorage.getItem('mj_cid')||'';
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
+const hash=x=>{let h=5381;for(const c of x)h=(h*33)^c.charCodeAt(0);return(h>>>0).toString(36)};
+const lockCheck=()=>{$('#lock').style.display=localStorage.getItem('mj_pin')?'flex':'none'};
+$('#lockf').onsubmit=e=>{e.preventDefault();if(hash($('#lpin').value)===localStorage.getItem('mj_pin'))$('#lock').style.display='none';else toast('Onjuiste pincode');$('#lpin').value=''};
+$('#pins').onclick=()=>{const v=$('#pin').value.trim();if(v.length<4){toast('Minimaal 4 cijfers');return}localStorage.setItem('mj_pin',hash(v));$('#pin').value='';toast('Pincode ingesteld')};
+$('#pinx').onclick=()=>{localStorage.removeItem('mj_pin');toast('Pincode uitgezet')};
+$('#naams').onclick=()=>{D.settings.naam=$('#naam').value.trim();persist();render();toast('Naam opgeslagen')};
+$('#naam').value=D.settings.naam||'';
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+go('home');render();ui();lockCheck();stat('Lokaal opgeslagen ✓',1);
+</script></body></html>
